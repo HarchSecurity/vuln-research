@@ -9,6 +9,7 @@ Two layers:
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 
 from .llm import call_model
@@ -52,6 +53,14 @@ SIGNALS = {
     "heap overflow": ("high", "high"),
     "buffer overflow": ("high", "medium"),
 }
+
+# Substring matching is a false-positive machine: "rce" alone matches
+# "resource", "source", "force", "commerce". Every signal is compiled to
+# a word-bounded regex so "rce" only matches the standalone abbreviation.
+_SIGNAL_RES = tuple(
+    (re.compile(rf"\b{re.escape(signal)}\b", re.I), verdict)
+    for signal, verdict in SIGNALS.items()
+)
 
 # CWE ids that map to high-impact families even without a keyword hit.
 CWE_WEIGHT = {
@@ -108,8 +117,8 @@ def heuristic_triage(record: dict) -> TriageResult:
     cwes = " ".join(record.get("cwes", [])).upper()
 
     priority, likelihood = "medium", "low"
-    for signal, (p, lk) in SIGNALS.items():
-        if signal in text:
+    for signal_re, (p, lk) in _SIGNAL_RES:
+        if signal_re.search(text):
             priority = _max(priority, p, PRIORITY_RANK)
             likelihood = _max(likelihood, lk, LIKELIHOOD_RANK)
     for cwe_id, (p, lk) in CWE_WEIGHT.items():

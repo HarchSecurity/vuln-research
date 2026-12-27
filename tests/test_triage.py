@@ -160,3 +160,43 @@ def test_advisory_renders():
     md = render_advisory(RECORD, t, a)
     assert "CVE-2021-44228" in md
     assert "critical" in md
+
+
+# ------------------------------------------------- word-boundary precision
+
+def test_rce_substring_not_matched():
+    # "resource"/"source"/"force" contain "rce" but are not RCE
+    rec = {"id": "CVE-2026-0001",
+           "descriptions": ["A resource exhaustion issue in the commerce "
+                            "module allows denial of service."],
+           "cwes": [], "cvss": 5.3}
+    t = heuristic_triage(rec)
+    assert t.priority == "medium"          # DoS band, not critical
+    assert t.exploit_likelihood == "low"
+
+
+def test_standalone_rce_abbreviation_matched():
+    rec = {"id": "CVE-2026-0002",
+           "descriptions": ["Unauthenticated RCE in the gateway component."],
+           "cwes": []}
+    t = heuristic_triage(rec)
+    assert t.priority == "critical"
+    assert t.exploit_likelihood == "high"
+
+
+def test_source_phrase_no_false_positive():
+    rec = {"id": "CVE-2026-0003",
+           "descriptions": ["An open source driver leaks kernel memory "
+                            "addresses to userspace."],
+           "cwes": []}
+    t = heuristic_triage(rec)
+    assert t.priority in ("medium", "low")  # info disclosure band
+
+
+def test_multiword_signals_still_match():
+    # multiword signals never had the substring problem; guard regression
+    rec = {"id": "CVE-2026-0004",
+           "descriptions": ["SQL injection in the admin panel."],
+           "cwes": []}
+    t = heuristic_triage(rec)
+    assert t.priority == "high"
