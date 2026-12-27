@@ -1,6 +1,8 @@
 
 ---
-license: apache-2.0
+license: other
+license_name: harch-security-proprietary-weights
+license_link: https://harchsecurity.tech
 base_model: harch-zero-v0.1
 tags: [vulnerability, cve, security-research, advisory]
 ---
@@ -16,6 +18,14 @@ authorization gate.
 ## Out-of-scope use
 Weaponizing public flaws against third parties; mass scanning; anything the
 authorization gate refuses.
+
+## Weights & access
+The weights of this specialist model are **proprietary Harch Security
+property** and are never published, mirrored or redistributed. The harness
+in this repository is open tooling (Apache-2.0), but the model itself is
+served only through Harch-operated protected endpoints
+([HarchSecurity/infra](https://github.com/HarchSecurity/infra)) under the
+HARCH-ZERO Model Access Agreement.
 
 ## Relation to HARCH-ZERO
 LoRA adapter on HARCH-ZERO v0.1, trained on public CVE metadata, CWE
