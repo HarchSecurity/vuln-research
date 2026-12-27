@@ -32,6 +32,8 @@ def fetch_cve(cve_id: str, offline: bool = False) -> dict:
                  for w in w.get("description", []) if w["lang"] == "en"],
         "published": v0.get("published", ""),
         "references": [r["url"] for r in v0.get("references", [])][:10],
+        # keep the metrics block so triage can read CVSS base scores
+        "metrics": [v0.get("metrics", {})],
     }
     with open(cache, "w", encoding="utf-8") as f:
         json.dump(record, f, indent=2)
