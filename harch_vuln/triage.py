@@ -108,14 +108,14 @@ def heuristic_triage(record: dict) -> TriageResult:
     cwes = " ".join(record.get("cwes", [])).upper()
 
     priority, likelihood = "medium", "low"
-    for signal, (p, l) in SIGNALS.items():
+    for signal, (p, lk) in SIGNALS.items():
         if signal in text:
             priority = _max(priority, p, PRIORITY_RANK)
-            likelihood = _max(likelihood, l, LIKELIHOOD_RANK)
-    for cwe_id, (p, l) in CWE_WEIGHT.items():
+            likelihood = _max(likelihood, lk, LIKELIHOOD_RANK)
+    for cwe_id, (p, lk) in CWE_WEIGHT.items():
         if cwe_id in cwes:
             priority = _max(priority, p, PRIORITY_RANK)
-            likelihood = _max(likelihood, l, LIKELIHOOD_RANK)
+            likelihood = _max(likelihood, lk, LIKELIHOOD_RANK)
 
     # CVSS score overrides upward when higher than keyword judgment
     score = _extract_cvss_score(record)
