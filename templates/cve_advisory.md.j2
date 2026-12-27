@@ -1,0 +1,22 @@
+
+# {{ cve_id }} — Harch Security advisory (template)
+
+- Priority: {{ triage.priority }}
+- Exploit likelihood: {{ triage.exploit_likelihood }}
+- CWE: {{ cwes | join(', ') | default('n/a') }}
+
+## Summary
+{{ triage.affected_summary }}
+
+## Root cause
+{{ analysis.root_cause }}
+
+## Detection
+{{ analysis.detection }}
+
+## Mitigation
+{{ analysis.mitigation }}
+
+## References
+{% for r in references %}- {{ r }}
+{% endfor %}
